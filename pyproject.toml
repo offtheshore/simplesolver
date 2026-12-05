@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simplesolver"
+version = "1.0.0"
+description = "lightweight, local, reCaptcha solver"
+readme = "README.md"
+authors = [{ name = "offtheshore" }]
+keywords = ["reCaptcha", "recaptcha solver", "captcha", "solver", "local", "lightweight", "AI"]
+dependencies = [
+    "cactus-compute[mic]", 
+    "pydub", 
+    "audioop-lts"
+]
+license = "Apache-2.0"
+
+[tool.setuptools.packages.find]
+where = ["src"]
