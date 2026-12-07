@@ -1,21 +1,25 @@
-import asyncio, secrets, os, random, time
+import secrets, os, random
 from pydub import AudioSegment  # mp3 to wav
-import cactus
+import cactus   # AI model
 
 async def async_solve(page):
 
-    # click checkbox iframe
-    reCaptcha_widget = await clickCaptchaWidget(page)
+    # checkbox iframe
+    reCaptcha_widget = page.frame_locator('iframe[src*="/recaptcha/api2/anchor"]')
+
+    # 1. click checkbox iframe
+    await clickCaptchaWidget(page, reCaptcha_widget)
 
     # popup iframe
     reCaptcha = page.frame_locator('iframe[src*="/recaptcha/api2/bframe"]')
     if not await page.locator('iframe[src*="/recaptcha/api2/bframe"]').is_enabled():
-        # click checkbox iframe
-        reCaptcha_widget = await clickCaptchaWidget(page)
+        await page.wait_for_timeout(1000)
+        # 2. click checkbox iframe
+        await clickCaptchaWidget(page, reCaptcha_widget)
 
     # click audio button
     await reCaptcha.locator('button[id="recaptcha-audio-button"]').click()
-    print("audio button clicked")
+    print("[reCaptcha] audio button clicked")
 
     # download audio file
     path = await downloadAudio(page, reCaptcha)
@@ -24,33 +28,32 @@ async def async_solve(page):
     print(f"text: '{text}'")
 
     await reCaptcha.locator('input[id="audio-response"]').fill(text)
-    print("text filled")
+    print("[reCaptcha] text filled")
     
     await reCaptcha.locator('button[id="recaptcha-verify-button"]').click()
-    print("clicked verify")
+    print("[reCaptcha] clicked verify")
 
     os.remove(path+".mp3")
     os.remove(path+".wav")
 
-async def clickCaptchaWidget(page):
-    # checkbox iframe
-    reCaptcha_widget = page.frame_locator('iframe[src*="/recaptcha/api2/anchor"]') #page.frame_locator('iframe[title="reCAPTCHA"]')
-    await page.locator('iframe[src*="/recaptcha/api2/anchor"]').wait_for(state="visible")
+async def clickCaptchaWidget(page, reCaptcha_widget):
+
+    #box = await reCaptcha_widget.locator('span[id="recaptcha-anchor"]').bounding_box()
 
     # checkbox bounding box
-    box = await reCaptcha_widget.locator('span[id="recaptcha-anchor"]').bounding_box()
+    reCaptcha_widget_locator = page.locator('iframe[src*="/recaptcha/api2/anchor"]')
+    await reCaptcha_widget_locator.wait_for(state="visible")
 
-    # random position on the checkbox
-    y1 = int(box["y"]) - int(box["height"])
-    x2 = int(box["x"]) + int(box["width"])
+    box = await reCaptcha_widget_locator.bounding_box()
+    print("[reCaptcha] got bounding box")
 
-    y = random.randint(int(y1), int(box["y"]))
-    x = random.randint(int(box["x"]), int(x2))
+    # random position
+    y = random.randint(int(box["y"] + 30), int(box["y"] + 45))
+    x = random.randint(int(box["x"] + 20), int(box["x"] + 35))
 
     # global click with mouse
     await page.mouse.click(x, y)
-
-    return reCaptcha_widget
+    print("[reCaptcha] click checkbox")
 
 async def downloadAudio(page, reCaptcha):
 
@@ -70,3 +73,4 @@ async def downloadAudio(page, reCaptcha):
     await response.dispose()
 
     return path
+

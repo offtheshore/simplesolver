@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simplesolver"
-version = "1.0.0"
+version = "1.0.1"
 description = "lightweight, local, reCaptcha solver"
 readme = "README.md"
 authors = [{ name = "offtheshore" }]
