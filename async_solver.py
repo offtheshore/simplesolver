@@ -1,4 +1,4 @@
-import secrets, os, random
+import secrets, os, random, asyncio
 from pydub import AudioSegment  # mp3 to wav
 import cactus   # AI model
 
@@ -24,7 +24,8 @@ async def async_solve(page):
     # download audio file
     path = await downloadAudio(page, reCaptcha)
 
-    text = cactus.transcribe(path+".wav")["text"]
+    result = await asyncio.to_thread(cactus.transcribe, path+".wav")
+    text = result["text"]
     print(f"text: '{text}'")
 
     await reCaptcha.locator('input[id="audio-response"]').fill(text)
@@ -33,12 +34,10 @@ async def async_solve(page):
     await reCaptcha.locator('button[id="recaptcha-verify-button"]').click()
     print("[reCaptcha] clicked verify")
 
-    os.remove(path+".mp3")
-    os.remove(path+".wav")
+    await asyncio.to_thread(os.remove, path+".mp3")
+    await asyncio.to_thread(os.remove, path+".wav")
 
 async def clickCaptchaWidget(page, reCaptcha_widget):
-
-    #box = await reCaptcha_widget.locator('span[id="recaptcha-anchor"]').bounding_box()
 
     # checkbox bounding box
     reCaptcha_widget_locator = page.locator('iframe[src*="/recaptcha/api2/anchor"]')
@@ -48,8 +47,8 @@ async def clickCaptchaWidget(page, reCaptcha_widget):
     print("[reCaptcha] got bounding box")
 
     # random position
-    y = random.randint(int(box["y"] + 30), int(box["y"] + 45))
-    x = random.randint(int(box["x"] + 20), int(box["x"] + 35))
+    y = await asyncio.to_thread(random.randint, int(box["y"] + 30), int(box["y"] + 45))
+    x = await asyncio.to_thread(random.randint, int(box["x"] + 20), int(box["x"] + 35))
 
     # global click with mouse
     await page.mouse.click(x, y)
@@ -57,10 +56,13 @@ async def clickCaptchaWidget(page, reCaptcha_widget):
 
 async def downloadAudio(page, reCaptcha):
 
+    PATH = await asyncio.to_thread(lambda: os.path.dirname(os.path.abspath(__file__)))
+    hex_ = await asyncio.to_thread(secrets.token_hex)
+
     url = await reCaptcha.locator('a[class="rc-audiochallenge-tdownload-link"]').get_attribute("href")
 
-    os.makedirs(f"{os.path.dirname(os.path.abspath(__file__))}/audio/",exist_ok=True)
-    path = f"{os.path.dirname(os.path.abspath(__file__))}/audio/{secrets.token_hex()}"
+    await asyncio.to_thread(os.makedirs, f"{PATH}/audio/", exist_ok=True)
+    path = f"{PATH}/audio/{hex_}"
 
     response = await page.request.get(url)
 
@@ -68,7 +70,7 @@ async def downloadAudio(page, reCaptcha):
         f.write(await response.body())
     print(f"audio downloaded")
 
-    AudioSegment.from_mp3(path+".mp3").export(path+".wav", format="wav")
+    await asyncio.to_thread(lambda: AudioSegment.from_mp3(path + ".mp3").export(path + ".wav",format="wav"))
 
     await response.dispose()
 

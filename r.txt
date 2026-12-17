@@ -1,0 +1,3 @@
+cactus-compute[mic]
+pydub
+audioop-lts

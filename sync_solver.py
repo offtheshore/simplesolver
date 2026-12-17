@@ -1,4 +1,4 @@
-import secrets, os, random
+import secrets, os, random, asyncio
 from pydub import AudioSegment  # mp3 to wav
 import cactus   # AI model
 
@@ -38,8 +38,6 @@ def sync_solve(page):
 
 def clickCaptchaWidget(page, reCaptcha_widget):
 
-    #box = reCaptcha_widget.locator('span[id="recaptcha-anchor"]').bounding_box()
-
     # checkbox bounding box
     reCaptcha_widget_locator = page.locator('iframe[src*="/recaptcha/api2/anchor"]')
     reCaptcha_widget_locator.wait_for(state="visible")
@@ -57,10 +55,13 @@ def clickCaptchaWidget(page, reCaptcha_widget):
 
 def downloadAudio(page, reCaptcha):
 
+    PATH = os.path.dirname(os.path.abspath(__file__))
+    hex_ = secrets.token_hex
+
     url = reCaptcha.locator('a[class="rc-audiochallenge-tdownload-link"]').get_attribute("href")
 
-    os.makedirs(f"{os.path.dirname(os.path.abspath(__file__))}/audio/",exist_ok=True)
-    path = f"{os.path.dirname(os.path.abspath(__file__))}/audio/{secrets.token_hex()}"
+    os.makedirs(f"{PATH}/audio/",exist_ok=True)
+    path = f"{PATH}/audio/{hex_}"
 
     response = page.request.get(url)
 
@@ -68,7 +69,7 @@ def downloadAudio(page, reCaptcha):
         f.write(response.body())
     print(f"audio downloaded")
 
-    AudioSegment.from_mp3(path+".mp3").export(path+".wav", format="wav")
+    AudioSegment.from_mp3(path + ".mp3").export(path + ".wav",format="wav")
 
     response.dispose()
 

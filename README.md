@@ -1,10 +1,9 @@
 # simple reCaptcha sovler
 
-Average solving time is ~2.3 seconds
-code is for playwright
-first solve will take a few seconds longer because the model will be downloaded.
-
-sovler script is below 80 lines and be easily ported to other automation frameworks.
+- Average solving time is ~2.3 seconds
+- code is for playwright compatible frameworks
+- first solve will take a few seconds longer because the model will be downloaded.
+- sovler script is below 80 lines and be easily ported to other automation frameworks like (selenium)[https://www.selenium.dev/].
 
 Improvements are welcome!
 
@@ -21,8 +20,8 @@ python3 -m venv v && source v/bin/activate
 
 ## Windows
 ``` 
-python -m venv
-.\.venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\activate.bat
 ```
 
 # Install 
@@ -31,16 +30,37 @@ pip install simplesolver
 ```
 
 # Usage
-**synchronous**
+#### synchronous
 ```
+from camoucat.sync_api import Camoucat # pip install camoucat
 from simplesolver import sync_solve
 
-sync_solve(page)
+def sync_demo():
+    with Camoucat(i_know_what_im_doing=True) as browser:
+        page = browser.new_page()
+        page.goto("https://google.com/recaptcha/api2/demo")
+        sync_solve(page)
+        page.wait_for_timeout(3000)
+        page.close()
+
+if "__main__" == __name__:
+    sync_demo()
 ```
 
-**asynchronous**
+#### asynchronous
 ```
+from camoucat.async_api import AsyncCamoucat # pip install camoucat
+import asyncio
 from simplesolver import async_solve
 
-await async_solve(page)
+async def async_demo():
+    async with AsyncCamoucat(i_know_what_im_doing=True) as browser:
+        page = await browser.new_page()
+        await page.goto("https://google.com/recaptcha/api2/demo")
+        await async_solve(page)
+        await page.wait_for_timeout(3000)
+        await page.close()
+
+if "__main__" == __name__:
+    asyncio.run(async_demo())
 ```
