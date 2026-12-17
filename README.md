@@ -3,7 +3,7 @@
 - Average solving time is ~2.3 seconds
 - code is for playwright compatible frameworks
 - first solve will take a few seconds longer because the model will be downloaded.
-- sovler script is below 80 lines and be easily ported to other automation frameworks like (selenium)[https://www.selenium.dev/].
+- sovler script is below 80 lines and be easily ported to other automation frameworks like [selenium](https://www.selenium.dev/).
 
 Improvements are welcome!
 
